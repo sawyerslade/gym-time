@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Gym Schedule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14181F;
+    --bg-panel:#1B212B;
+    --bezel:#10141B;
+    --line:#2E3644;
+    --text:#F4F1EA;
+    --text-dim:#8A93A3;
+    --gold:#FFB627;
+    --basketball:#E8752C;
+    --volleyball:#2A9D8F;
+    --baseball:#5B8C3E;
+    --go:#3DDC84;
+    --full:#E63946;
+    --accent: var(--basketball);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+  body{font-family:'Inter',sans-serif;min-height:100vh;}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 60px;}
+
+  header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:12px;}
+  .title-block h1{font-family:'Teko',sans-serif;font-weight:700;font-size:56px;letter-spacing:2px;line-height:0.9;margin:0;color:var(--text);}
+  .title-block h1 span{color:var(--accent);transition:color .3s;}
+  .title-block p{margin:6px 0 0;color:var(--text-dim);font-size:14px;letter-spacing:0.5px;text-transform:uppercase;}
+
+  .tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+  .tab{flex:1;min-width:110px;background:var(--bg-panel);border:1px solid var(--line);border-bottom:3px solid transparent;color:var(--text-dim);font-family:'Teko',sans-serif;font-size:22px;letter-spacing:1px;padding:12px 10px 9px;text-align:center;cursor:pointer;border-radius:6px 6px 0 0;transition:.2s;}
+  .tab.active{color:var(--text);}
+  .tab[data-sport="basketball"].active{border-bottom-color:var(--basketball);}
+  .tab[data-sport="volleyball"].active{border-bottom-color:var(--volleyball);}
+  .tab[data-sport="baseball"].active{border-bottom-color:var(--baseball);}
+  .tab:hover{color:var(--text);}
+
+  .levels{display:flex;flex-direction:column;gap:14px;}
+  .level-card{background:var(--bg-panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;}
+  .level-name{font-family:'Teko',sans-serif;font-size:26px;letter-spacing:1px;color:var(--text);grid-column:1/-1;display:flex;align-items:center;gap:10px;}
+  .led{width:10px;height:10px;border-radius:50%;background:var(--go);box-shadow:0 0 6px var(--go);flex-shrink:0;}
+  .led.full{background:var(--full);box-shadow:0 0 6px var(--full);}
+  .board{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  @media (max-width:600px){.board{grid-template-columns:repeat(2,1fr);}}
+  .cell{background:var(--bezel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;box-shadow:inset 0 2px 4px rgba(0,0,0,.4);}
+  .cell-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);margin-bottom:3px;}
+  .cell-value{font-family:'Space Mono',monospace;font-size:15px;color:var(--gold);}
+  .cell-value.spots-full{color:var(--full);}
+  .actions-row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+  .venmo-btn{background:#3D95CE;color:#fff;border:none;padding:9px 16px;border-radius:20px;font-weight:600;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.2s;}
+  .venmo-btn:hover{background:#2f7bab;}
+  .venmo-btn.disabled{background:var(--line);color:var(--text-dim);cursor:not-allowed;pointer-events:none;}
+
+  footer{margin-top:30px;text-align:center;color:var(--text-dim);font-size:12px;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/*
+  HOW TO UPDATE THIS SCHEDULE
+  ----------------------------
+  Just message Claude with the changes you want (new times, spots, cost,
+  levels, or your Venmo handle) and ask it to redeploy. Everything lives
+  in the DATA object below — no database, no login, nothing to break.
+*/
+const DATA = {
+  venmoHandle: 'your-venmo-handle',
+  sports: {
+    basketball: {
+      label: 'Basketball',
+      levels: [
+        { name:'Varsity',  day:'Mon / Wed', time:'6:00 – 8:00 PM', spots:15, cost:5 },
+        { name:'JV',       day:'Mon / Wed', time:'4:00 – 6:00 PM', spots:15, cost:5 },
+        { name:'Freshman', day:'Tue / Thu', time:'4:00 – 6:00 PM', spots:12, cost:5 },
+        { name:'Jr High',  day:'Saturday',  time:'10:00 – 12:00 PM', spots:20, cost:3 }
+      ]
+    },
+    volleyball: {
+      label: 'Volleyball',
+      levels: [
+        { name:'Varsity',  day:'Tue / Thu', time:'6:00 – 8:00 PM', spots:14, cost:5 },
+        { name:'JV',       day:'Tue / Thu', time:'4:00 – 6:00 PM', spots:14, cost:5 },
+        { name:'Freshman', day:'Mon / Wed', time:'4:00 – 6:00 PM', spots:12, cost:5 },
+        { name:'Jr High',  day:'Saturday',  time:'12:00 – 2:00 PM', spots:18, cost:3 }
+      ]
+    },
+    baseball: {
+      label: 'Baseball',
+      levels: [
+        { name:'Varsity',  day:'Mon / Thu', time:'5:00 – 7:00 PM', spots:16, cost:5 },
+        { name:'JV',       day:'Tue / Fri',  time:'5:00 – 7:00 PM', spots:16, cost:5 },
+        { name:'Freshman', day:'Wed',        time:'4:00 – 6:00 PM', spots:12, cost:5 }
+      ]
+    }
+  }
+};
+
+const ACCENTS = { basketball:'#E8752C', volleyball:'#2A9D8F', baseball:'#5B8C3E' };
+let currentSport = 'basketball';
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function venmoUrl(cost, sportLabel, levelName){
+  const handle = (DATA.venmoHandle || '').replace(/^@/, '');
+  if(!handle || handle === 'your-venmo-handle') return null;
+  const note = encodeURIComponent(`${sportLabel} - ${levelName} open gym`);
+  return `https://venmo.com/${handle}?txn=pay&amount=${cost}&note=${note}`;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  const accent = ACCENTS[currentSport];
+  document.documentElement.style.setProperty('--accent', accent);
+
+  let html = `<header>
+    <div class="title-block">
+      <h1>OPEN <span>GYM</span></h1>
+      <p>Basketball · Volleyball · Baseball</p>
+    </div>
+  </header>`;
+
+  html += `<div class="tabs">`;
+  ['basketball','volleyball','baseball'].forEach(s=>{
+    html += `<div class="tab ${s===currentSport?'active':''}" data-sport="${s}">${DATA.sports[s].label}</div>`;
+  });
+  html += `</div><div class="levels">`;
+
+  const sport = DATA.sports[currentSport];
+  sport.levels.forEach(level=>{
+    const full = level.spots <= 0;
+    const link = venmoUrl(level.cost, sport.label, level.name);
+    html += `<div class="level-card">
+      <div class="level-name"><span class="led ${full?'full':''}"></span>${escapeHtml(level.name)}</div>
+      <div class="board">
+        <div class="cell"><div class="cell-label">Day</div><div class="cell-value">${escapeHtml(level.day)}</div></div>
+        <div class="cell"><div class="cell-label">Time</div><div class="cell-value">${escapeHtml(level.time)}</div></div>
+        <div class="cell"><div class="cell-label">Spots</div><div class="cell-value ${full?'spots-full':''}">${full ? 'FULL' : level.spots + ' open'}</div></div>
+        <div class="cell"><div class="cell-label">Cost</div><div class="cell-value">$${Number(level.cost).toFixed(2)}</div></div>
+      </div>
+      <div class="actions-row">
+        ${link
+          ? `<a class="venmo-btn ${full?'disabled':''}" href="${link}" target="_blank" rel="noopener">Pay with Venmo</a>`
+          : `<span class="venmo-btn disabled">Venmo not set up yet</span>`}
+      </div>
+    </div>`;
+  });
+
+  html += `</div><footer>Reserve a spot, then pay through Venmo. Questions? Contact the coaching staff.</footer>`;
+  app.innerHTML = html;
+
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.addEventListener('click', () => { currentSport = tab.dataset.sport; render(); });
+  });
+}
+
+render();
+</script>
+</body>
+</html>
